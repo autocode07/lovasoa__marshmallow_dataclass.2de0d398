@@ -149,12 +149,16 @@ def add_schema(_cls=None, base_schema=None):
     >>> artist
     Artist(names=('Martin', 'Ramirez'))
     """
-
-    def decorator(clazz: Type[_U]) -> Type[_U]:
-        clazz.Schema = class_schema(clazz, base_schema)  # type: ignore
-        return clazz
-
-    return decorator(_cls) if _cls else decorator
+    def decorator(cls):
+        cls.Schema = class_schema(cls, base_schema=base_schema)
+        return cls
+    
+    if _cls is None:
+        # Called with parameters: @add_schema(base_schema=...)
+        return decorator
+    else:
+        # Called without parameters: @add_schema
+        return decorator(_cls)
 
 
 def class_schema(
