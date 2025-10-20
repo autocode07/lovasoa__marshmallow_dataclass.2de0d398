@@ -68,16 +68,10 @@ MEMBERS_WHITELIST: Set[str] = {"Meta"}
 # _cls should never be specified by keyword, so start it with an
 # underscore.  The presence of _cls is used to detect if this
 # decorator is being called with parameters or not.
-def dataclass(
-    _cls: Type[_U] = None,
-    *,
-    repr: bool = True,
-    eq: bool = True,
-    order: bool = False,
-    unsafe_hash: bool = False,
-    frozen: bool = False,
-    base_schema: Optional[Type[marshmallow.Schema]] = None,
-) -> Union[Type[_U], Callable[[Type[_U]], Type[_U]]]:
+def dataclass(_cls: Type[_U]=None, *, repr: bool=True, eq: bool=True, order:
+    bool=False, unsafe_hash: bool=False, frozen: bool=False, base_schema:
+    Optional[Type[marshmallow.Schema]]=None) ->Union[Type[_U], Callable[[
+    Type[_U]], Type[_U]]]:
     """
     This decorator does the same as dataclasses.dataclass, but also applies :func:`add_schema`.
     It adds a `.Schema` attribute to the class object
@@ -101,13 +95,8 @@ def dataclass(
     >>> Point.Schema().load({'x':0, 'y':0}) # This line can be statically type checked
     Point(x=0.0, y=0.0)
     """
-    # dataclass's typing doesn't expect it to be called as a function, so ignore type check
-    dc = dataclasses.dataclass(  # type: ignore
-        _cls, repr=repr, eq=eq, order=order, unsafe_hash=unsafe_hash, frozen=frozen
-    )
-    if _cls is None:
-        return lambda cls: add_schema(dc(cls), base_schema)
-    return add_schema(dc, base_schema)
+    """TODO: Implement this function"""
+    pass
 
 
 @overload
@@ -157,10 +146,8 @@ def add_schema(_cls=None, base_schema=None):
     return decorator(_cls) if _cls else decorator
 
 
-def class_schema(
-    clazz: type, base_schema: Optional[Type[marshmallow.Schema]] = None
-) -> Type[marshmallow.Schema]:
-
+def class_schema(clazz: type, base_schema: Optional[Type[marshmallow.Schema
+    ]]=None) ->Type[marshmallow.Schema]:
     """
     Convert a class to a marshmallow schema
 
@@ -272,38 +259,8 @@ def class_schema(
     ...
     marshmallow.exceptions.ValidationError: {'name': ['Name too long']}
     """
-
-    try:
-        # noinspection PyDataclass
-        fields: Tuple[dataclasses.Field, ...] = dataclasses.fields(clazz)
-    except TypeError:  # Not a dataclass
-        try:
-            return class_schema(dataclasses.dataclass(clazz), base_schema)
-        except Exception:
-            raise TypeError(
-                f"{getattr(clazz, '__name__', repr(clazz))} is not a dataclass and cannot be turned into one."
-            )
-
-    # Copy all marshmallow hooks and whitelisted members of the dataclass to the schema.
-    attributes = {
-        k: v
-        for k, v in inspect.getmembers(clazz)
-        if hasattr(v, "__marshmallow_hook__") or k in MEMBERS_WHITELIST
-    }
-    # Update the schema members to contain marshmallow fields instead of dataclass fields
-    attributes.update(
-        (
-            field.name,
-            field_for_schema(
-                field.type, _get_field_default(field), field.metadata, base_schema
-            ),
-        )
-        for field in fields
-        if field.init
-    )
-
-    schema_class = type(clazz.__name__, (_base_schema(clazz, base_schema),), attributes)
-    return cast(Type[marshmallow.Schema], schema_class)
+    """TODO: Implement this function"""
+    pass
 
 
 _native_to_marshmallow: Dict[Union[type, Any], Type[marshmallow.fields.Field]] = {
@@ -407,14 +364,14 @@ def field_for_schema(
         }
         field = getattr(typ, "_marshmallow_field", None)
         if field:
-            return field(**metadata)
-        else:
             return field_for_schema(
                 newtype_supertype,
                 metadata=metadata,
                 default=default,
                 base_schema=base_schema,
             )
+        else:
+            return field(**metadata)
 
     # enumerations
     if type(typ) is EnumMeta:
