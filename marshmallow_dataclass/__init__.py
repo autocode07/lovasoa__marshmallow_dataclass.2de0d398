@@ -105,8 +105,6 @@ def dataclass(
     dc = dataclasses.dataclass(  # type: ignore
         _cls, repr=repr, eq=eq, order=order, unsafe_hash=unsafe_hash, frozen=frozen
     )
-    if _cls is None:
-        return lambda cls: add_schema(dc(cls), base_schema)
     return add_schema(dc, base_schema)
 
 
