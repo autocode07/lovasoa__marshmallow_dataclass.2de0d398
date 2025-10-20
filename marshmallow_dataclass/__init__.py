@@ -503,6 +503,7 @@ def NewType(
     """
 
     def new_type(x: _U):
+        """TODO: Implement this function"""
         return x
 
     new_type.__name__ = name
