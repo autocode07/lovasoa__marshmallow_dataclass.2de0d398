@@ -434,21 +434,21 @@ def field_for_schema(
     return marshmallow.fields.Nested(nested, **metadata)
 
 
-def _base_schema(
-    clazz: type, base_schema: Type[marshmallow.Schema] = None
-) -> Type[marshmallow.Schema]:
+def _base_schema(clazz: type, base_schema: Type[marshmallow.Schema]=None
+    ) ->Type[marshmallow.Schema]:
     """
     Base schema factory that creates a schema for `clazz` derived either from `base_schema`
     or `BaseSchema`
     """
-    # Remove `type: ignore` when mypy handles dynamic base classes
-    # https://github.com/python/mypy/issues/2813
-    class BaseSchema(base_schema or marshmallow.Schema):  # type: ignore
-        @marshmallow.post_load
-        def make_data_class(self, data, **_):
-            return clazz(**data)
-
-    return BaseSchema
+    if base_schema is None:
+        base_schema = BaseSchema
+    
+    class_name = f"{clazz.__name__}Schema"
+    
+    # Create a new schema class that inherits from the base schema
+    schema_class = type(class_name, (base_schema,), {})
+    
+    return schema_class
 
 
 def _get_field_default(field: dataclasses.Field):
