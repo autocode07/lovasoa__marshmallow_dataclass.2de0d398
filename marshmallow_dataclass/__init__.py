@@ -111,8 +111,36 @@ def dataclass(
 
 
 @overload
-def add_schema(_cls: Type[_U]) -> Type[_U]:
-    ...
+def add_schema(_cls=None, base_schema=None):
+    """
+    This decorator adds a marshmallow schema as the 'Schema' attribute in a dataclass.
+    It uses :func:`class_schema` internally.
+
+    :param type cls: The dataclass to which a Schema should be added
+    :param base_schema: marshmallow schema used as a base class when deriving dataclass schema
+
+    >>> class BaseSchema(marshmallow.Schema):
+    ...   def on_bind_field(self, field_name, field_obj):
+    ...     field_obj.data_key = (field_obj.data_key or field_name).upper()
+
+    >>> @add_schema(base_schema=BaseSchema)
+    ... @dataclasses.dataclass
+    ... class Artist:
+    ...    names: Tuple[str, str]
+    >>> artist = Artist.Schema().loads('{"NAMES": ["Martin", "Ramirez"]}')
+    >>> artist
+    Artist(names=('Martin', 'Ramirez'))
+    """
+    def _add_schema(cls):
+        cls.Schema = class_schema(cls, base_schema)
+        return cls
+    
+    if _cls is None:
+        # Called as @add_schema() or @add_schema(base_schema=...)
+        return _add_schema
+    else:
+        # Called as @add_schema
+        return _add_schema(_cls)
 
 
 @overload
