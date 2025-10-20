@@ -151,7 +151,8 @@ def add_schema(_cls=None, base_schema=None):
     """
 
     def decorator(clazz: Type[_U]) -> Type[_U]:
-        clazz.Schema = class_schema(clazz, base_schema)  # type: ignore
+        """TODO: Implement this function"""
+        clazz.Schema = class_schema(clazz, base_schema)
         return clazz
 
     return decorator(_cls) if _cls else decorator
