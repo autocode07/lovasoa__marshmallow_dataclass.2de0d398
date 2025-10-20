@@ -458,13 +458,14 @@ def _get_field_default(field: dataclasses.Field):
     >>> _get_field_default(dataclasses.field())
     <marshmallow.missing>
     """
-    # Remove `type: ignore` when https://github.com/python/mypy/issues/6910 is fixed
-    default_factory = field.default_factory  # type: ignore
-    if default_factory is not dataclasses.MISSING:
-        return default_factory
-    elif field.default is dataclasses.MISSING:
+    import marshmallow
+    
+    if field.default is not dataclasses.MISSING:
+        return field.default
+    elif field.default_factory is not dataclasses.MISSING:
+        return field.default_factory
+    else:
         return marshmallow.missing
-    return field.default
 
 
 def NewType(
